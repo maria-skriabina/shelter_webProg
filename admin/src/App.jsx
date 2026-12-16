@@ -1,11 +1,29 @@
+import { useState } from 'react'
+import { Layout } from 'antd'
+import Sidebar from './components/Sidebar'
+import AnimalsPage from './pages/AnimalsPage'
+import SheltersPage from './pages/SheltersPage'
+import CuratorsPage from './pages/CuratorsPage'
 import './App.css'
 
+const { Content } = Layout
+
 function App() {
+  const [activePage, setActivePage] = useState('animals')
+
   return (
-    <div>
-      <h1>Панель управления приютом</h1>
-      <p>Управление животными, приютами и кураторами</p>
-    </div>
+    <Layout className="app-layout">
+      <Sidebar
+        activePage={activePage}
+        onPageChange={setActivePage}
+      />
+
+      <Content className="main-content">
+        {activePage === 'animals' && <AnimalsPage />}
+        {activePage === 'shelters' && <SheltersPage />}
+        {activePage === 'curators' && <CuratorsPage />}
+      </Content>
+    </Layout>
   )
 }
 

@@ -1,0 +1,542 @@
+[
+  {
+    "id": 1,
+    "name": "Бублик",
+    "species": "Собака",
+    "breed": "Корги",
+    "ageMonths": 24,
+    "gender": "Мальчик",
+    "description": "Любит прогулки, учится приносить мяч и охотно знакомится с людьми.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 1,
+    "curatorId": 1,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 1,
+      "name": "Анна Смирнова",
+      "phone": "+70000000011",
+      "email": "anna@example.org",
+      "description": "Помогает семьям познакомиться с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 2,
+    "name": "Муся",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 12,
+    "gender": "Девочка",
+    "description": "Спокойная кошка, любит тёплые пледы. Сейчас проходит лечение.",
+    "imageUrl": null,
+    "status": "На лечении",
+    "shelterId": 1,
+    "curatorId": 2,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 2,
+      "name": "Илья Орлов",
+      "phone": "+70000000012",
+      "email": "ilya@example.org",
+      "description": "Консультирует по уходу за кошками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 3,
+    "name": "Ричи",
+    "species": "Собака",
+    "breed": "Метис",
+    "ageMonths": 36,
+    "gender": "Мальчик",
+    "description": "Любит поездки на машине и уже переехал в новую семью.",
+    "imageUrl": null,
+    "status": "Нашёл семью",
+    "shelterId": 2,
+    "curatorId": 3,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 3,
+      "name": "Софья Миронова",
+      "phone": "+70000000013",
+      "email": "sofia@example.org",
+      "description": "Помогает с адаптацией щенков.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 4,
+    "name": "Ириска",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 8,
+    "gender": "Девочка",
+    "description": "Играет с бумажными шариками и засыпает на коленях.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 2,
+    "curatorId": 4,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 4,
+      "name": "Лев Котов",
+      "phone": "+70000000014",
+      "email": "lev@example.org",
+      "description": "Рассказывает об особенностях взрослых кошек.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 5,
+    "name": "Лада",
+    "species": "Собака",
+    "breed": "Лабрадор",
+    "ageMonths": 48,
+    "gender": "Девочка",
+    "description": "Умеет ходить на поводке и любит плавать.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 3,
+    "curatorId": 5,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 5,
+      "name": "Дарья Белова",
+      "phone": "+70000000015",
+      "email": "daria@example.org",
+      "description": "Проводит прогулки с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 6,
+    "name": "Феликс",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 18,
+    "gender": "Мальчик",
+    "description": "Сначала стесняется, потом приходит за лаской.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 3,
+    "curatorId": 6,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 6,
+      "name": "Максим Лисин",
+      "phone": "+70000000016",
+      "email": "maxim@example.org",
+      "description": "Готовит котят к переезду в семью.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 7,
+    "name": "Туман",
+    "species": "Собака",
+    "breed": null,
+    "ageMonths": 10,
+    "gender": "Мальчик",
+    "description": "Восстанавливается после травмы лапы под наблюдением врача.",
+    "imageUrl": null,
+    "status": "На лечении",
+    "shelterId": 1,
+    "curatorId": 1,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 1,
+      "name": "Анна Смирнова",
+      "phone": "+70000000011",
+      "email": "anna@example.org",
+      "description": "Помогает семьям познакомиться с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 8,
+    "name": "Луна",
+    "species": "Кошка",
+    "breed": "Метис",
+    "ageMonths": 32,
+    "gender": "Девочка",
+    "description": "Любит смотреть в окно и играть с удочкой.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 1,
+    "curatorId": 2,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 2,
+      "name": "Илья Орлов",
+      "phone": "+70000000012",
+      "email": "ilya@example.org",
+      "description": "Консультирует по уходу за кошками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 9,
+    "name": "Лис",
+    "species": "Собака",
+    "breed": "Метис",
+    "ageMonths": 16,
+    "gender": "Мальчик",
+    "description": "Любознательный пёс, хорошо реагирует на команды.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 2,
+    "curatorId": 3,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 3,
+      "name": "Софья Миронова",
+      "phone": "+70000000013",
+      "email": "sofia@example.org",
+      "description": "Помогает с адаптацией щенков.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 10,
+    "name": "Плюша",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 72,
+    "gender": "Девочка",
+    "description": "Переехала к семье, где её ждало место у окна.",
+    "imageUrl": null,
+    "status": "Нашёл семью",
+    "shelterId": 2,
+    "curatorId": 4,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 4,
+      "name": "Лев Котов",
+      "phone": "+70000000014",
+      "email": "lev@example.org",
+      "description": "Рассказывает об особенностях взрослых кошек.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 11,
+    "name": "Веста",
+    "species": "Собака",
+    "breed": null,
+    "ageMonths": 28,
+    "gender": "Девочка",
+    "description": "Любит прогулки без спешки и хорошо ладит с людьми.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 3,
+    "curatorId": 5,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 5,
+      "name": "Дарья Белова",
+      "phone": "+70000000015",
+      "email": "daria@example.org",
+      "description": "Проводит прогулки с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 12,
+    "name": "Пиксель",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 5,
+    "gender": "Мальчик",
+    "description": "Игривый котёнок, любит гоняться за игрушечной мышкой.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 3,
+    "curatorId": 6,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 6,
+      "name": "Максим Лисин",
+      "phone": "+70000000016",
+      "email": "maxim@example.org",
+      "description": "Готовит котят к переезду в семью.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 13,
+    "name": "Зефир",
+    "species": "Собака",
+    "breed": null,
+    "ageMonths": 60,
+    "gender": "Мальчик",
+    "description": "Уравновешенный пёс, предпочитает тихие места.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 1,
+    "curatorId": 1,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 1,
+      "name": "Анна Смирнова",
+      "phone": "+70000000011",
+      "email": "anna@example.org",
+      "description": "Помогает семьям познакомиться с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 14,
+    "name": "Груша",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 20,
+    "gender": "Девочка",
+    "description": "Проходит курс лечения и постепенно привыкает к людям.",
+    "imageUrl": null,
+    "status": "На лечении",
+    "shelterId": 1,
+    "curatorId": 2,
+    "shelter": {
+      "id": 1,
+      "name": "Лапка",
+      "address": "ул. Ромашковая, 12",
+      "phone": "+70000000001",
+      "workingHours": "Ежедневно с 10:00 до 18:00",
+      "description": "Приют рядом с парком. Познакомиться с питомцем можно на прогулке.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 2,
+      "name": "Илья Орлов",
+      "phone": "+70000000012",
+      "email": "ilya@example.org",
+      "description": "Консультирует по уходу за кошками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 15,
+    "name": "Кнопка",
+    "species": "Собака",
+    "breed": "Метис",
+    "ageMonths": 6,
+    "gender": "Девочка",
+    "description": "Энергичный щенок, уже знает несколько команд.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 2,
+    "curatorId": 3,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 3,
+      "name": "Софья Миронова",
+      "phone": "+70000000013",
+      "email": "sofia@example.org",
+      "description": "Помогает с адаптацией щенков.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 16,
+    "name": "Снежок",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 9,
+    "gender": "Мальчик",
+    "description": "Ласковый кот, любит отдыхать на подоконнике.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 2,
+    "curatorId": 4,
+    "shelter": {
+      "id": 2,
+      "name": "Тёплый дом",
+      "address": "ул. Лесная, 7",
+      "phone": "+70000000002",
+      "workingHours": "Вт–вс с 11:00 до 19:00",
+      "description": "Здесь помогают освоиться робким кошкам и собакам.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 4,
+      "name": "Лев Котов",
+      "phone": "+70000000014",
+      "email": "lev@example.org",
+      "description": "Рассказывает об особенностях взрослых кошек.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 17,
+    "name": "Рэй",
+    "species": "Собака",
+    "breed": null,
+    "ageMonths": 39,
+    "gender": "Мальчик",
+    "description": "Нашёл семью и теперь живёт рядом с большим парком.",
+    "imageUrl": null,
+    "status": "Нашёл семью",
+    "shelterId": 3,
+    "curatorId": 5,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 5,
+      "name": "Дарья Белова",
+      "phone": "+70000000015",
+      "email": "daria@example.org",
+      "description": "Проводит прогулки с собаками.",
+      "imageUrl": null
+    }
+  },
+  {
+    "id": 18,
+    "name": "Мята",
+    "species": "Кошка",
+    "breed": null,
+    "ageMonths": 15,
+    "gender": "Девочка",
+    "description": "Общительная кошка, которая любит встречать гостей.",
+    "imageUrl": null,
+    "status": "Ищет дом",
+    "shelterId": 3,
+    "curatorId": 6,
+    "shelter": {
+      "id": 3,
+      "name": "Верный друг",
+      "address": "Зелёный переулок, 4",
+      "phone": "+70000000003",
+      "workingHours": "Ежедневно с 09:00 до 17:00",
+      "description": "Волонтёры помогают подобрать питомца и подготовить дом к его приезду.",
+      "imageUrl": null
+    },
+    "curator": {
+      "id": 6,
+      "name": "Максим Лисин",
+      "phone": "+70000000016",
+      "email": "maxim@example.org",
+      "description": "Готовит котят к переезду в семью.",
+      "imageUrl": null
+    }
+  }
+]

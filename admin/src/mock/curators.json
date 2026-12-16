@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Анна Смирнова",
+    "phone": "+70000000011",
+    "email": "anna@example.org",
+    "description": "Помогает семьям познакомиться с собаками.",
+    "imageUrl": null
+  },
+  {
+    "id": 2,
+    "name": "Илья Орлов",
+    "phone": "+70000000012",
+    "email": "ilya@example.org",
+    "description": "Консультирует по уходу за кошками.",
+    "imageUrl": null
+  },
+  {
+    "id": 3,
+    "name": "Софья Миронова",
+    "phone": "+70000000013",
+    "email": "sofia@example.org",
+    "description": "Помогает с адаптацией щенков.",
+    "imageUrl": null
+  },
+  {
+    "id": 4,
+    "name": "Лев Котов",
+    "phone": "+70000000014",
+    "email": "lev@example.org",
+    "description": "Рассказывает об особенностях взрослых кошек.",
+    "imageUrl": null
+  },
+  {
+    "id": 5,
+    "name": "Дарья Белова",
+    "phone": "+70000000015",
+    "email": "daria@example.org",
+    "description": "Проводит прогулки с собаками.",
+    "imageUrl": null
+  },
+  {
+    "id": 6,
+    "name": "Максим Лисин",
+    "phone": "+70000000016",
+    "email": "maxim@example.org",
+    "description": "Готовит котят к переезду в семью.",
+    "imageUrl": null
+  }
+]
