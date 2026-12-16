@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Table, Alert } from 'antd'
+import { Table, Alert, Button, Flex } from 'antd'
+import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getShelters } from '../api/sheltersApi'
+import ShelterForm from '../components/ShelterForm'
 
 const columns = [
   {
@@ -35,6 +37,8 @@ function SheltersPage() {
   const [shelters, setShelters] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingShelter, setEditingShelter] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -64,9 +68,68 @@ function SheltersPage() {
     }
   }, [])
 
+  function openForm(shelter = null) {
+    setEditingShelter(shelter)
+    setIsFormOpen(true)
+  }
+
+  function closeForm() {
+    setIsFormOpen(false)
+    setEditingShelter(null)
+  }
+
+  function handleSave(data) {
+    if (editingShelter) {
+      setShelters(current =>
+        current.map(item =>
+          item.id === editingShelter.id
+            ? { ...item, ...data }
+            : item
+        )
+      )
+    } else {
+      const newShelter = {
+        ...data,
+        id: crypto.randomUUID(),
+      }
+
+      setShelters(current => [newShelter, ...current])
+    }
+
+    closeForm()
+  }
+
+  const tableColumns = [
+    ...columns,
+    {
+      title: 'Действия',
+      key: 'actions',
+      width: 185,
+      render: (_, shelter) => (
+        <Button
+          icon={<EditOutlined />}
+          onClick={() => openForm(shelter)}
+        >
+          Редактировать
+        </Button>
+      ),
+    },
+  ]
+
   return (
     <div>
-      <h1>Приюты</h1>
+      <Flex justify="space-between" align="start" wrap gap={12}>
+        <h1>Приюты</h1>
+
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          disabled={loading || Boolean(error)}
+          onClick={() => openForm()}
+        >
+          Добавить приют
+        </Button>
+      </Flex>
 
       {error ? (
         <Alert
@@ -76,7 +139,7 @@ function SheltersPage() {
         />
       ) : (
         <Table
-          columns={columns}
+          columns={tableColumns}
           dataSource={shelters}
           rowKey="id"
           loading={loading}
@@ -85,7 +148,15 @@ function SheltersPage() {
             hideOnSinglePage: true,
           }}
           locale={{ emptyText: 'Приютов пока нет' }}
-          scroll={{ x: 900 }}
+          scroll={{ x: 1100 }}
+        />
+      )}
+
+      {isFormOpen && (
+        <ShelterForm
+          shelter={editingShelter}
+          onSave={handleSave}
+          onCancel={closeForm}
         />
       )}
     </div>
