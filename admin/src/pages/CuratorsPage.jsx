@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Table, Alert } from 'antd'
+import { Table, Alert, Button, Flex } from 'antd'
+import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getCurators } from '../api/curatorsApi'
+import CuratorForm from '../components/CuratorForm'
 
 const columns = [
   {
@@ -17,7 +19,7 @@ const columns = [
     title: 'Электронная почта',
     dataIndex: 'email',
     key: 'email',
-    render: (email) => (
+    render: email => (
       <a href={`mailto:${email}`}>{email}</a>
     ),
   },
@@ -33,6 +35,8 @@ function CuratorsPage() {
   const [curators, setCurators] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingCurator, setEditingCurator] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -62,9 +66,68 @@ function CuratorsPage() {
     }
   }, [])
 
+  function openForm(curator = null) {
+    setEditingCurator(curator)
+    setIsFormOpen(true)
+  }
+
+  function closeForm() {
+    setIsFormOpen(false)
+    setEditingCurator(null)
+  }
+
+  function handleSave(data) {
+    if (editingCurator) {
+      setCurators(current =>
+        current.map(item =>
+          item.id === editingCurator.id
+            ? { ...item, ...data }
+            : item
+        )
+      )
+    } else {
+      const newCurator = {
+        ...data,
+        id: crypto.randomUUID(),
+      }
+
+      setCurators(current => [newCurator, ...current])
+    }
+
+    closeForm()
+  }
+
+  const tableColumns = [
+    ...columns,
+    {
+      title: 'Действия',
+      key: 'actions',
+      width: 185,
+      render: (_, curator) => (
+        <Button
+          icon={<EditOutlined />}
+          onClick={() => openForm(curator)}
+        >
+          Редактировать
+        </Button>
+      ),
+    },
+  ]
+
   return (
     <div>
-      <h1>Кураторы</h1>
+      <Flex justify="space-between" align="start" wrap gap={12}>
+        <h1>Кураторы</h1>
+
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          disabled={loading || Boolean(error)}
+          onClick={() => openForm()}
+        >
+          Добавить куратора
+        </Button>
+      </Flex>
 
       {error ? (
         <Alert
@@ -74,7 +137,7 @@ function CuratorsPage() {
         />
       ) : (
         <Table
-          columns={columns}
+          columns={tableColumns}
           dataSource={curators}
           rowKey="id"
           loading={loading}
@@ -83,7 +146,15 @@ function CuratorsPage() {
             hideOnSinglePage: true,
           }}
           locale={{ emptyText: 'Кураторов пока нет' }}
-          scroll={{ x: 800 }}
+          scroll={{ x: 1000 }}
+        />
+      )}
+
+      {isFormOpen && (
+        <CuratorForm
+          curator={editingCurator}
+          onSave={handleSave}
+          onCancel={closeForm}
         />
       )}
     </div>
