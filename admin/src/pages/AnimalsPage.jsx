@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Table, Tag, Alert } from 'antd'
+import { Table, Tag, Alert, Button, Flex } from 'antd'
+import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getAnimals } from '../api/animalsApi'
+import { getShelters } from '../api/sheltersApi'
+import { getCurators } from '../api/curatorsApi'
+import AnimalForm from '../components/AnimalForm'
 
 const statusColors = {
   'Ищет дом': 'green',
@@ -12,45 +16,37 @@ const columns = [
   {
     title: 'Кличка',
     dataIndex: 'name',
-    key: 'name',
   },
   {
     title: 'Вид',
     dataIndex: 'species',
-    key: 'species',
   },
   {
     title: 'Порода',
     dataIndex: 'breed',
-    key: 'breed',
-    render: (breed) => breed || '—',
+    render: breed => breed || '—',
   },
   {
     title: 'Возраст',
     dataIndex: 'ageMonths',
-    key: 'ageMonths',
-    render: (age) => `${age} мес.`,
+    render: age => `${age} мес.`,
   },
   {
     title: 'Пол',
     dataIndex: 'gender',
-    key: 'gender',
   },
   {
     title: 'Приют',
     dataIndex: ['shelter', 'name'],
-    key: 'shelter',
   },
   {
     title: 'Куратор',
     dataIndex: ['curator', 'name'],
-    key: 'curator',
   },
   {
     title: 'Статус',
     dataIndex: 'status',
-    key: 'status',
-    render: (status) => (
+    render: status => (
       <Tag color={statusColors[status]}>
         {status}
       </Tag>
@@ -60,22 +56,33 @@ const columns = [
 
 function AnimalsPage() {
   const [animals, setAnimals] = useState([])
+  const [shelters, setShelters] = useState([])
+  const [curators, setCurators] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingAnimal, setEditingAnimal] = useState(null)
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
     let ignore = false
 
-    async function loadAnimals() {
+    async function loadData() {
       try {
-        const data = await getAnimals()
+        const [animalList, shelterList, curatorList] = await Promise.all([
+          getAnimals(),
+          getShelters(),
+          getCurators(),
+        ])
 
         if (!ignore) {
-          setAnimals(data)
+          setAnimals(animalList)
+          setShelters(shelterList)
+          setCurators(curatorList)
         }
       } catch {
         if (!ignore) {
-          setError('Не удалось загрузить список животных')
+          setError('Не удалось загрузить данные. Обновите страницу.')
         }
       } finally {
         if (!ignore) {
@@ -84,16 +91,82 @@ function AnimalsPage() {
       }
     }
 
-    loadAnimals()
+    loadData()
 
     return () => {
       ignore = true
     }
   }, [])
 
+  function openForm(animal = null) {
+    setEditingAnimal(animal)
+    setIsFormOpen(true)
+  }
+
+  function closeForm() {
+    setIsFormOpen(false)
+    setEditingAnimal(null)
+  }
+
+  function handleSave(data) {
+    const record = {
+      ...data,
+      shelter: shelters.find(item => item.id === data.shelterId),
+      curator: curators.find(item => item.id === data.curatorId),
+    }
+
+    if (editingAnimal) {
+      setAnimals(current =>
+        current.map(item =>
+          item.id === editingAnimal.id
+            ? { ...item, ...record }
+            : item
+        )
+      )
+    } else {
+      const newAnimal = {
+        ...record,
+        id: crypto.randomUUID(),
+      }
+
+      setAnimals(current => [newAnimal, ...current])
+      setPage(1)
+    }
+
+    closeForm()
+  }
+
+  const tableColumns = [
+    ...columns,
+    {
+      title: 'Действия',
+      key: 'actions',
+      width: 185,
+      render: (_, animal) => (
+        <Button
+          icon={<EditOutlined />}
+          onClick={() => openForm(animal)}
+        >
+          Редактировать
+        </Button>
+      ),
+    },
+  ]
+
   return (
     <div>
-      <h1>Животные</h1>
+      <Flex justify="space-between" align="start" wrap gap={12}>
+        <h1>Животные</h1>
+
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          disabled={loading || Boolean(error)}
+          onClick={() => openForm()}
+        >
+          Добавить животное
+        </Button>
+      </Flex>
 
       {error ? (
         <Alert
@@ -103,13 +176,28 @@ function AnimalsPage() {
         />
       ) : (
         <Table
-          columns={columns}
+          columns={tableColumns}
           dataSource={animals}
           rowKey="id"
           loading={loading}
-          pagination={{ pageSize: 10 }}
+          pagination={{
+            current: page,
+            pageSize: 10,
+            showSizeChanger: false,
+            onChange: setPage,
+          }}
           locale={{ emptyText: 'Животных пока нет' }}
-          scroll={{ x: 1000 }}
+          scroll={{ x: 1250 }}
+        />
+      )}
+
+      {isFormOpen && (
+        <AnimalForm
+          animal={editingAnimal}
+          shelters={shelters}
+          curators={curators}
+          onSave={handleSave}
+          onCancel={closeForm}
         />
       )}
     </div>
