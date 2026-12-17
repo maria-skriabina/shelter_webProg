@@ -1,45 +1,49 @@
 import { Modal, Form, Input } from 'antd'
+import type { Curator, CuratorInput } from '../types'
 
-function ShelterForm({ shelter, onSave, onCancel }) {
-  const [form] = Form.useForm()
+interface CuratorFormProps {
+  curator: Curator | null
+  onSave: (data: CuratorInput) => void
+  onCancel: () => void
+}
 
-  function handleSubmit(values) {
-    const data = {
+function CuratorForm({ curator, onSave, onCancel }: CuratorFormProps) {
+  const [form] = Form.useForm<CuratorInput>()
+
+  function handleSubmit(values: CuratorInput) {
+    onSave({
       name: values.name.trim(),
-      address: values.address.trim(),
       phone: values.phone.trim(),
-      workingHours: values.workingHours.trim(),
+      email: values.email.trim(),
       description: values.description.trim(),
       imageUrl: values.imageUrl?.trim() || null,
-    }
-
-    onSave(data)
+    })
   }
 
   return (
     <Modal
-      open={true}
-      title={shelter ? 'Редактировать приют' : 'Добавить приют'}
+      open
+      title={curator ? 'Редактировать куратора' : 'Добавить куратора'}
       onCancel={onCancel}
       onOk={() => form.submit()}
       okText="Сохранить"
       cancelText="Отмена"
       width={600}
     >
-      <Form
+      <Form<CuratorInput>
         form={form}
         layout="vertical"
-        initialValues={shelter ?? {}}
+        initialValues={{ ...curator, imageUrl: curator?.imageUrl ?? '' }}
         onFinish={handleSubmit}
       >
         <Form.Item
-          label="Название приюта"
+          label="Имя и фамилия"
           name="name"
           rules={[
             {
               required: true,
               whitespace: true,
-              message: 'Введите название приюта',
+              message: 'Введите имя и фамилию',
             },
             {
               max: 100,
@@ -47,25 +51,7 @@ function ShelterForm({ shelter, onSave, onCancel }) {
             },
           ]}
         >
-          <Input placeholder="Например, Лапка" />
-        </Form.Item>
-
-        <Form.Item
-          label="Адрес"
-          name="address"
-          rules={[
-            {
-              required: true,
-              whitespace: true,
-              message: 'Введите адрес приюта',
-            },
-            {
-              max: 200,
-              message: 'Не более 200 символов',
-            },
-          ]}
-        >
-          <Input placeholder="ул. Ромашковая, 12" />
+          <Input placeholder="Анна Смирнова" />
         </Form.Item>
 
         <Form.Item
@@ -82,25 +68,28 @@ function ShelterForm({ shelter, onSave, onCancel }) {
             },
           ]}
         >
-          <Input placeholder="+79991234567" />
+          <Input type="tel" placeholder="+79991234567" />
         </Form.Item>
 
         <Form.Item
-          label="График работы"
-          name="workingHours"
+          label="Электронная почта"
+          name="email"
           rules={[
             {
               required: true,
-              whitespace: true,
-              message: 'Введите график работы',
+              message: 'Введите электронную почту',
             },
             {
-              max: 100,
-              message: 'Не более 100 символов',
+              type: 'email',
+              message: 'Введите адрес в формате anna@example.org',
+            },
+            {
+              max: 254,
+              message: 'Не более 254 символов',
             },
           ]}
         >
-          <Input placeholder="Ежедневно с 10:00 до 18:00" />
+          <Input type="email" placeholder="anna@example.org" />
         </Form.Item>
 
         <Form.Item
@@ -110,7 +99,7 @@ function ShelterForm({ shelter, onSave, onCancel }) {
             {
               required: true,
               whitespace: true,
-              message: 'Введите описание приюта',
+              message: 'Введите описание',
             },
             {
               max: 2000,
@@ -120,7 +109,7 @@ function ShelterForm({ shelter, onSave, onCancel }) {
         >
           <Input.TextArea
             rows={4}
-            placeholder="Расскажите о приюте"
+            placeholder="Расскажите, чем куратор помогает животным"
             maxLength={2000}
             showCount
           />
@@ -140,11 +129,11 @@ function ShelterForm({ shelter, onSave, onCancel }) {
             },
           ]}
         >
-          <Input placeholder="https://example.com/photo.jpg" />
+          <Input placeholder="https://example.org/photo.jpg" />
         </Form.Item>
       </Form>
     </Modal>
   )
 }
 
-export default ShelterForm
+export default CuratorForm

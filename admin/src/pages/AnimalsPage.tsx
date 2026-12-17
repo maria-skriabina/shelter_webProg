@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react'
-import { Table, Tag, Alert, Button, Flex } from 'antd'
+import { Table, Tag, Alert, Button, Flex, message } from 'antd'
+import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getAnimals } from '../api/animalsApi'
 import { getShelters } from '../api/sheltersApi'
 import { getCurators } from '../api/curatorsApi'
 import AnimalForm from '../components/AnimalForm'
+import type { Animal, AnimalInput, AnimalStatus, Shelter, Curator } from '../types'
 
-const statusColors = {
+const statusColors: Record<AnimalStatus, string> = {
   'Ищет дом': 'green',
   'На лечении': 'orange',
   'Нашёл семью': 'blue',
 }
 
-const columns = [
+const columns: TableColumnsType<Animal> = [
   {
     title: 'Кличка',
     dataIndex: 'name',
@@ -24,12 +26,12 @@ const columns = [
   {
     title: 'Порода',
     dataIndex: 'breed',
-    render: breed => breed || '—',
+    render: (breed: string | null) => breed || '—',
   },
   {
     title: 'Возраст',
     dataIndex: 'ageMonths',
-    render: age => `${age} мес.`,
+    render: (age: number) => `${age} мес.`,
   },
   {
     title: 'Пол',
@@ -46,7 +48,7 @@ const columns = [
   {
     title: 'Статус',
     dataIndex: 'status',
-    render: status => (
+    render: (status: AnimalStatus) => (
       <Tag color={statusColors[status]}>
         {status}
       </Tag>
@@ -55,14 +57,15 @@ const columns = [
 ]
 
 function AnimalsPage() {
-  const [animals, setAnimals] = useState([])
-  const [shelters, setShelters] = useState([])
-  const [curators, setCurators] = useState([])
+  const [animals, setAnimals] = useState<Animal[]>([])
+  const [shelters, setShelters] = useState<Shelter[]>([])
+  const [curators, setCurators] = useState<Curator[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingAnimal, setEditingAnimal] = useState(null)
+  const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null)
   const [page, setPage] = useState(1)
+  const [messageApi, contextHolder] = message.useMessage()
 
   useEffect(() => {
     let ignore = false
@@ -98,7 +101,7 @@ function AnimalsPage() {
     }
   }, [])
 
-  function openForm(animal = null) {
+  function openForm(animal: Animal | null = null) {
     setEditingAnimal(animal)
     setIsFormOpen(true)
   }
@@ -108,11 +111,19 @@ function AnimalsPage() {
     setEditingAnimal(null)
   }
 
-  function handleSave(data) {
+  function handleSave(data: AnimalInput) {
+    const shelter = shelters.find(item => item.id === data.shelterId)
+    const curator = curators.find(item => item.id === data.curatorId)
+
+    if (!shelter || !curator) {
+      messageApi.error('Проверьте выбранный приют и куратора')
+      return
+    }
+
     const record = {
       ...data,
-      shelter: shelters.find(item => item.id === data.shelterId),
-      curator: curators.find(item => item.id === data.curatorId),
+      shelter,
+      curator,
     }
 
     if (editingAnimal) {
@@ -124,19 +135,19 @@ function AnimalsPage() {
         )
       )
     } else {
-      const newAnimal = {
-        ...record,
-        id: crypto.randomUUID(),
-      }
+      setAnimals(current => {
+        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
 
-      setAnimals(current => [newAnimal, ...current])
+        return [{ ...record, id: nextId }, ...current]
+      })
+
       setPage(1)
     }
 
     closeForm()
   }
 
-  const tableColumns = [
+  const tableColumns: TableColumnsType<Animal> = [
     ...columns,
     {
       title: 'Действия',
@@ -155,6 +166,8 @@ function AnimalsPage() {
 
   return (
     <div>
+      {contextHolder}
+
       <Flex justify="space-between" align="start" wrap gap={12}>
         <h1>Животные</h1>
 
@@ -175,7 +188,7 @@ function AnimalsPage() {
           showIcon
         />
       ) : (
-        <Table
+        <Table<Animal>
           columns={tableColumns}
           dataSource={animals}
           rowKey="id"

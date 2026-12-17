@@ -7,6 +7,13 @@ import {
 
 const { Sider } = Layout
 
+export type PageKey = 'animals' | 'shelters' | 'curators'
+
+interface SidebarProps {
+  activePage: PageKey
+  onPageChange: (page: PageKey) => void
+}
+
 const items = [
   {
     key: 'animals',
@@ -25,7 +32,13 @@ const items = [
   },
 ]
 
-function Sidebar({ activePage, onPageChange }) {
+function Sidebar({ activePage, onPageChange }: SidebarProps) {
+  function handleMenuClick(key: string) {
+    if (key === 'animals' || key === 'shelters' || key === 'curators') {
+      onPageChange(key)
+    }
+  }
+
   return (
     <Sider width={240}>
       <div className="sidebar-title">
@@ -37,7 +50,7 @@ function Sidebar({ activePage, onPageChange }) {
         mode="inline"
         selectedKeys={[activePage]}
         items={items}
-        onClick={({ key }) => onPageChange(key)}
+        onClick={({ key }) => handleMenuClick(key)}
       />
     </Sider>
   )

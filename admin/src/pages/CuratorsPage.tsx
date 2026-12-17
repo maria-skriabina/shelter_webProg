@@ -1,42 +1,40 @@
 import { useState, useEffect } from 'react'
 import { Table, Alert, Button, Flex } from 'antd'
+import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getCurators } from '../api/curatorsApi'
 import CuratorForm from '../components/CuratorForm'
+import type { Curator, CuratorInput } from '../types'
 
-const columns = [
+const columns: TableColumnsType<Curator> = [
   {
     title: 'Имя и фамилия',
     dataIndex: 'name',
-    key: 'name',
   },
   {
     title: 'Телефон',
     dataIndex: 'phone',
-    key: 'phone',
   },
   {
     title: 'Электронная почта',
     dataIndex: 'email',
-    key: 'email',
-    render: email => (
+    render: (email: string) => (
       <a href={`mailto:${email}`}>{email}</a>
     ),
   },
   {
     title: 'Описание',
     dataIndex: 'description',
-    key: 'description',
     ellipsis: true,
   },
 ]
 
 function CuratorsPage() {
-  const [curators, setCurators] = useState([])
+  const [curators, setCurators] = useState<Curator[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingCurator, setEditingCurator] = useState(null)
+  const [editingCurator, setEditingCurator] = useState<Curator | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -66,7 +64,7 @@ function CuratorsPage() {
     }
   }, [])
 
-  function openForm(curator = null) {
+  function openForm(curator: Curator | null = null) {
     setEditingCurator(curator)
     setIsFormOpen(true)
   }
@@ -76,7 +74,7 @@ function CuratorsPage() {
     setEditingCurator(null)
   }
 
-  function handleSave(data) {
+  function handleSave(data: CuratorInput) {
     if (editingCurator) {
       setCurators(current =>
         current.map(item =>
@@ -86,18 +84,17 @@ function CuratorsPage() {
         )
       )
     } else {
-      const newCurator = {
-        ...data,
-        id: crypto.randomUUID(),
-      }
+      setCurators(current => {
+        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
 
-      setCurators(current => [newCurator, ...current])
+        return [{ ...data, id: nextId }, ...current]
+      })
     }
 
     closeForm()
   }
 
-  const tableColumns = [
+  const tableColumns: TableColumnsType<Curator> = [
     ...columns,
     {
       title: 'Действия',
@@ -136,7 +133,7 @@ function CuratorsPage() {
           showIcon
         />
       ) : (
-        <Table
+        <Table<Curator>
           columns={tableColumns}
           dataSource={curators}
           rowKey="id"

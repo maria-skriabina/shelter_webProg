@@ -1,13 +1,42 @@
 import { Modal, Form, Input, InputNumber, Select, Row, Col } from 'antd'
+import type {
+  Animal,
+  AnimalInput,
+  AnimalSpecies,
+  AnimalGender,
+  AnimalStatus,
+  Shelter,
+  Curator,
+} from '../types'
 
-const speciesOptions = ['Кошка', 'Собака']
-const genderOptions = ['Мальчик', 'Девочка']
-const statusOptions = ['Ищет дом', 'На лечении', 'Нашёл семью']
+interface AnimalFormProps {
+  animal: Animal | null
+  shelters: Shelter[]
+  curators: Curator[]
+  onSave: (data: AnimalInput) => void
+  onCancel: () => void
+}
 
-function AnimalForm({ animal, shelters = [], curators = [], onSave, onCancel }) {
-  const [form] = Form.useForm()
+const speciesOptions: AnimalSpecies[] = ['Кошка', 'Собака']
 
-  function handleSubmit(values) {
+const genderOptions: AnimalGender[] = ['Мальчик', 'Девочка']
+
+const statusOptions: AnimalStatus[] = [
+  'Ищет дом',
+  'На лечении',
+  'Нашёл семью',
+]
+
+function AnimalForm({
+  animal,
+  shelters,
+  curators,
+  onSave,
+  onCancel,
+}: AnimalFormProps) {
+  const [form] = Form.useForm<AnimalInput>()
+
+  function handleSubmit(values: AnimalInput) {
     onSave({
       name: values.name.trim(),
       species: values.species,
@@ -32,10 +61,15 @@ function AnimalForm({ animal, shelters = [], curators = [], onSave, onCancel }) 
       cancelText="Отмена"
       width={700}
     >
-      <Form
+      <Form<AnimalInput>
         form={form}
         layout="vertical"
-        initialValues={animal ?? { status: 'Ищет дом' }}
+        initialValues={{
+          ...animal,
+          status: animal?.status ?? 'Ищет дом',
+          breed: animal?.breed ?? '',
+          imageUrl: animal?.imageUrl ?? '',
+        }}
         onFinish={handleSubmit}
       >
         <Row gutter={16}>

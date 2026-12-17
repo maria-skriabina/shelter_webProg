@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Layout } from 'antd'
-import Sidebar from './components/Sidebar'
+import Sidebar, { type PageKey } from './components/Sidebar'
 import AnimalsPage from './pages/AnimalsPage'
 import SheltersPage from './pages/SheltersPage'
 import CuratorsPage from './pages/CuratorsPage'
@@ -9,7 +9,7 @@ import './App.css'
 const { Content } = Layout
 
 function App() {
-  const [activePage, setActivePage] = useState('animals')
+  const [activePage, setActivePage] = useState<PageKey>('animals')
 
   return (
     <Layout className="app-layout">

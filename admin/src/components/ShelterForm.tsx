@@ -1,13 +1,21 @@
 import { Modal, Form, Input } from 'antd'
+import type { Shelter, ShelterInput } from '../types'
 
-function CuratorForm({ curator, onSave, onCancel }) {
-  const [form] = Form.useForm()
+interface ShelterFormProps {
+  shelter: Shelter | null
+  onSave: (data: ShelterInput) => void
+  onCancel: () => void
+}
 
-  function handleSubmit(values) {
+function ShelterForm({ shelter, onSave, onCancel }: ShelterFormProps) {
+  const [form] = Form.useForm<ShelterInput>()
+
+  function handleSubmit(values: ShelterInput) {
     onSave({
       name: values.name.trim(),
+      address: values.address.trim(),
       phone: values.phone.trim(),
-      email: values.email.trim(),
+      workingHours: values.workingHours.trim(),
       description: values.description.trim(),
       imageUrl: values.imageUrl?.trim() || null,
     })
@@ -16,27 +24,27 @@ function CuratorForm({ curator, onSave, onCancel }) {
   return (
     <Modal
       open
-      title={curator ? 'Редактировать куратора' : 'Добавить куратора'}
+      title={shelter ? 'Редактировать приют' : 'Добавить приют'}
       onCancel={onCancel}
       onOk={() => form.submit()}
       okText="Сохранить"
       cancelText="Отмена"
       width={600}
     >
-      <Form
+      <Form<ShelterInput>
         form={form}
         layout="vertical"
-        initialValues={curator ?? {}}
+        initialValues={{ ...shelter, imageUrl: shelter?.imageUrl ?? '' }}
         onFinish={handleSubmit}
       >
         <Form.Item
-          label="Имя и фамилия"
+          label="Название приюта"
           name="name"
           rules={[
             {
               required: true,
               whitespace: true,
-              message: 'Введите имя и фамилию',
+              message: 'Введите название приюта',
             },
             {
               max: 100,
@@ -44,7 +52,25 @@ function CuratorForm({ curator, onSave, onCancel }) {
             },
           ]}
         >
-          <Input placeholder="Анна Смирнова" />
+          <Input placeholder="Например, Лапка" />
+        </Form.Item>
+
+        <Form.Item
+          label="Адрес"
+          name="address"
+          rules={[
+            {
+              required: true,
+              whitespace: true,
+              message: 'Введите адрес приюта',
+            },
+            {
+              max: 200,
+              message: 'Не более 200 символов',
+            },
+          ]}
+        >
+          <Input placeholder="ул. Ромашковая, 12" />
         </Form.Item>
 
         <Form.Item
@@ -65,24 +91,21 @@ function CuratorForm({ curator, onSave, onCancel }) {
         </Form.Item>
 
         <Form.Item
-          label="Электронная почта"
-          name="email"
+          label="График работы"
+          name="workingHours"
           rules={[
             {
               required: true,
-              message: 'Введите электронную почту',
+              whitespace: true,
+              message: 'Введите график работы',
             },
             {
-              type: 'email',
-              message: 'Введите адрес в формате anna@example.org',
-            },
-            {
-              max: 254,
-              message: 'Не более 254 символов',
+              max: 100,
+              message: 'Не более 100 символов',
             },
           ]}
         >
-          <Input type="email" placeholder="anna@example.org" />
+          <Input placeholder="Ежедневно с 10:00 до 18:00" />
         </Form.Item>
 
         <Form.Item
@@ -102,7 +125,7 @@ function CuratorForm({ curator, onSave, onCancel }) {
         >
           <Input.TextArea
             rows={4}
-            placeholder="Расскажите, чем куратор помогает животным"
+            placeholder="Расскажите о приюте"
             maxLength={2000}
             showCount
           />
@@ -122,11 +145,11 @@ function CuratorForm({ curator, onSave, onCancel }) {
             },
           ]}
         >
-          <Input placeholder="https://example.org/photo.jpg" />
+          <Input placeholder="https://example.com/photo.jpg" />
         </Form.Item>
       </Form>
     </Modal>
   )
 }
 
-export default CuratorForm
+export default ShelterForm

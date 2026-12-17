@@ -1,44 +1,41 @@
 import { useState, useEffect } from 'react'
 import { Table, Alert, Button, Flex } from 'antd'
+import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
 import { getShelters } from '../api/sheltersApi'
 import ShelterForm from '../components/ShelterForm'
+import type { Shelter, ShelterInput } from '../types'
 
-const columns = [
+const columns: TableColumnsType<Shelter> = [
   {
     title: 'Название',
     dataIndex: 'name',
-    key: 'name',
   },
   {
     title: 'Адрес',
     dataIndex: 'address',
-    key: 'address',
   },
   {
     title: 'Телефон',
     dataIndex: 'phone',
-    key: 'phone',
   },
   {
     title: 'График работы',
     dataIndex: 'workingHours',
-    key: 'workingHours',
   },
   {
     title: 'Описание',
     dataIndex: 'description',
-    key: 'description',
     ellipsis: true,
   },
 ]
 
 function SheltersPage() {
-  const [shelters, setShelters] = useState([])
+  const [shelters, setShelters] = useState<Shelter[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingShelter, setEditingShelter] = useState(null)
+  const [editingShelter, setEditingShelter] = useState<Shelter | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -68,7 +65,7 @@ function SheltersPage() {
     }
   }, [])
 
-  function openForm(shelter = null) {
+  function openForm(shelter: Shelter | null = null) {
     setEditingShelter(shelter)
     setIsFormOpen(true)
   }
@@ -78,7 +75,7 @@ function SheltersPage() {
     setEditingShelter(null)
   }
 
-  function handleSave(data) {
+  function handleSave(data: ShelterInput) {
     if (editingShelter) {
       setShelters(current =>
         current.map(item =>
@@ -88,18 +85,17 @@ function SheltersPage() {
         )
       )
     } else {
-      const newShelter = {
-        ...data,
-        id: crypto.randomUUID(),
-      }
+      setShelters(current => {
+        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
 
-      setShelters(current => [newShelter, ...current])
+        return [{ ...data, id: nextId }, ...current]
+      })
     }
 
     closeForm()
   }
 
-  const tableColumns = [
+  const tableColumns: TableColumnsType<Shelter> = [
     ...columns,
     {
       title: 'Действия',
@@ -138,7 +134,7 @@ function SheltersPage() {
           showIcon
         />
       ) : (
-        <Table
+        <Table<Shelter>
           columns={tableColumns}
           dataSource={shelters}
           rowKey="id"
