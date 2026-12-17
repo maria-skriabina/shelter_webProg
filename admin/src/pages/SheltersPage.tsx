@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Table, Alert, Button, Flex } from 'antd'
+import { Table, Alert, Button, Flex, message } from 'antd'
 import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
-import { getShelters } from '../api/sheltersApi'
+import { getShelters, createShelter, updateShelter } from '../api/sheltersApi'
 import ShelterForm from '../components/ShelterForm'
 import type { Shelter, ShelterInput } from '../types'
 
@@ -36,6 +36,9 @@ function SheltersPage() {
   const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingShelter, setEditingShelter] = useState<Shelter | null>(null)
+
+  const [messageApi, contextHolder] = message.useMessage()
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
     let ignore = false
@@ -75,21 +78,23 @@ function SheltersPage() {
     setEditingShelter(null)
   }
 
-  function handleSave(data: ShelterInput) {
+  async function handleSave(data: ShelterInput) {
     if (editingShelter) {
-      setShelters(current =>
-        current.map(item =>
-          item.id === editingShelter.id
-            ? { ...item, ...data }
-            : item
-        )
-      )
-    } else {
-      setShelters(current => {
-        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
+      const updated = await updateShelter(editingShelter, data)
 
-        return [{ ...data, id: nextId }, ...current]
-      })
+      if (updated) {
+        setShelters(current =>
+          current.map(item => item.id === updated.id ? updated : item)
+        )
+        messageApi.success('Изменения сохранены')
+      } else {
+        messageApi.info('Изменений нет')
+      }
+    } else {
+      const created = await createShelter(data)
+      setShelters(current => [created, ...current])
+      setPage(1)
+      messageApi.success('Приют добавлен')
     }
 
     closeForm()
@@ -114,6 +119,7 @@ function SheltersPage() {
 
   return (
     <div>
+      {contextHolder}
       <Flex justify="space-between" align="start" wrap gap={12}>
         <h1>Приюты</h1>
 
@@ -140,7 +146,10 @@ function SheltersPage() {
           rowKey="id"
           loading={loading}
           pagination={{
+            current: page,
+            onChange: setPage,
             pageSize: 10,
+            showSizeChanger: false,
             hideOnSinglePage: true,
           }}
           locale={{ emptyText: 'Приютов пока нет' }}

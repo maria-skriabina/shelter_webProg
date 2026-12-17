@@ -1,4 +1,6 @@
-import { Modal, Form, Input, InputNumber, Select, Row, Col } from 'antd'
+import { useRef, useState } from 'react'
+import { ApiError } from '../api/client'
+import { Alert, Modal, Form, Input, InputNumber, Select, Row, Col } from 'antd'
 import type {
   Animal,
   AnimalInput,
@@ -13,7 +15,7 @@ interface AnimalFormProps {
   animal: Animal | null
   shelters: Shelter[]
   curators: Curator[]
-  onSave: (data: AnimalInput) => void
+  onSave: (data: AnimalInput) => Promise<void>
   onCancel: () => void
 }
 
@@ -35,9 +37,14 @@ function AnimalForm({
   onCancel,
 }: AnimalFormProps) {
   const [form] = Form.useForm<AnimalInput>()
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const pending = useRef(false)
 
-  function handleSubmit(values: AnimalInput) {
-    onSave({
+  async function handleSubmit(values: AnimalInput) {
+    if (pending.current) return
+
+    const data: AnimalInput = {
       name: values.name.trim(),
       species: values.species,
       breed: values.breed?.trim() || null,
@@ -48,15 +55,44 @@ function AnimalForm({
       curatorId: values.curatorId,
       description: values.description.trim(),
       imageUrl: values.imageUrl?.trim() || null,
-    })
+    }
+
+    pending.current = true
+    setSaving(true)
+    setSaveError(null)
+
+    try {
+      await onSave(data)
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setSaveError(error.message)
+        const keys = Object.keys(data) as (keyof AnimalInput)[]
+        form.setFields(
+          keys
+            .filter(name => error.fields[name])
+            .map(name => ({ name, errors: [error.fields[name]] })),
+        )
+      } else {
+        setSaveError('Не удалось подтвердить сохранение. Проверьте соединение и обновите список животных перед повторной попыткой.')
+      }
+    } finally {
+      pending.current = false
+      setSaving(false)
+    }
   }
 
   return (
     <Modal
       open
       title={animal ? 'Редактировать животное' : 'Добавить животное'}
-      onCancel={onCancel}
+      onCancel={() => {
+        if (!pending.current) onCancel()
+      }}
       onOk={() => form.submit()}
+      confirmLoading={saving}
+      cancelButtonProps={{ disabled: saving }}
+      closable={!saving}
+      keyboard={!saving}
       okText="Сохранить"
       cancelText="Отмена"
       width={700}
@@ -64,6 +100,7 @@ function AnimalForm({
       <Form<AnimalInput>
         form={form}
         layout="vertical"
+        disabled={saving}
         initialValues={{
           ...animal,
           status: animal?.status ?? 'Ищет дом',
@@ -71,7 +108,12 @@ function AnimalForm({
           imageUrl: animal?.imageUrl ?? '',
         }}
         onFinish={handleSubmit}
+        onValuesChange={() => setSaveError(null)}
       >
+        {saveError && (
+          <Alert type="error" title={saveError} showIcon style={{ marginBottom: 16 }} />
+        )}
+
         <Row gutter={16}>
           <Col xs={24} sm={12}>
             <Form.Item

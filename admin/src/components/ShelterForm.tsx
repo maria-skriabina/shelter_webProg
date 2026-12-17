@@ -1,32 +1,68 @@
-import { Modal, Form, Input } from 'antd'
+import { useRef, useState } from 'react'
+import { Alert, Modal, Form, Input } from 'antd'
+import { ApiError } from '../api/client'
 import type { Shelter, ShelterInput } from '../types'
 
 interface ShelterFormProps {
   shelter: Shelter | null
-  onSave: (data: ShelterInput) => void
+  onSave: (data: ShelterInput) => Promise<void>
   onCancel: () => void
 }
 
 function ShelterForm({ shelter, onSave, onCancel }: ShelterFormProps) {
   const [form] = Form.useForm<ShelterInput>()
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const pending = useRef(false)
 
-  function handleSubmit(values: ShelterInput) {
-    onSave({
+  async function handleSubmit(values: ShelterInput) {
+    if (pending.current) return
+
+    const data: ShelterInput = {
       name: values.name.trim(),
       address: values.address.trim(),
       phone: values.phone.trim(),
       workingHours: values.workingHours.trim(),
       description: values.description.trim(),
       imageUrl: values.imageUrl?.trim() || null,
-    })
+    }
+
+    pending.current = true
+    setSaving(true)
+    setSaveError(null)
+
+    try {
+      await onSave(data)
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setSaveError(error.message)
+        const keys = Object.keys(data) as (keyof ShelterInput)[]
+        form.setFields(
+          keys
+            .filter(name => error.fields[name])
+            .map(name => ({ name, errors: [error.fields[name]] })),
+        )
+      } else {
+        setSaveError('Не удалось связаться с сервером. Проверьте соединение и список приютов.')
+      }
+    } finally {
+      pending.current = false
+      setSaving(false)
+    }
   }
 
   return (
     <Modal
       open
       title={shelter ? 'Редактировать приют' : 'Добавить приют'}
-      onCancel={onCancel}
+      onCancel={() => {
+        if (!pending.current) onCancel()
+      }}
       onOk={() => form.submit()}
+      confirmLoading={saving}
+      cancelButtonProps={{ disabled: saving }}
+      closable={!saving}
+      keyboard={!saving}
       okText="Сохранить"
       cancelText="Отмена"
       width={600}
@@ -34,9 +70,15 @@ function ShelterForm({ shelter, onSave, onCancel }: ShelterFormProps) {
       <Form<ShelterInput>
         form={form}
         layout="vertical"
+        disabled={saving}
         initialValues={{ ...shelter, imageUrl: shelter?.imageUrl ?? '' }}
         onFinish={handleSubmit}
+        onValuesChange={() => setSaveError(null)}
       >
+        {saveError && (
+          <Alert type="error" title={saveError} showIcon style={{ marginBottom: 16 }} />
+        )}
+
         <Form.Item
           label="Название приюта"
           name="name"

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Table, Alert, Button, Flex } from 'antd'
+import { Table, Alert, Button, Flex, message } from 'antd'
 import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
-import { getCurators } from '../api/curatorsApi'
+import { getCurators, createCurator, updateCurator } from '../api/curatorsApi'
 import CuratorForm from '../components/CuratorForm'
 import type { Curator, CuratorInput } from '../types'
 
@@ -35,6 +35,9 @@ function CuratorsPage() {
   const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingCurator, setEditingCurator] = useState<Curator | null>(null)
+
+  const [messageApi, contextHolder] = message.useMessage()
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
     let ignore = false
@@ -74,21 +77,23 @@ function CuratorsPage() {
     setEditingCurator(null)
   }
 
-  function handleSave(data: CuratorInput) {
+  async function handleSave(data: CuratorInput) {
     if (editingCurator) {
-      setCurators(current =>
-        current.map(item =>
-          item.id === editingCurator.id
-            ? { ...item, ...data }
-            : item
-        )
-      )
-    } else {
-      setCurators(current => {
-        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
+      const updated = await updateCurator(editingCurator, data)
 
-        return [{ ...data, id: nextId }, ...current]
-      })
+      if (updated) {
+        setCurators(current =>
+          current.map(item => item.id === updated.id ? updated : item)
+        )
+        messageApi.success('Изменения сохранены')
+      } else {
+        messageApi.info('Изменений нет')
+      }
+    } else {
+      const created = await createCurator(data)
+      setCurators(current => [created, ...current])
+      setPage(1)
+      messageApi.success('Куратор добавлен')
     }
 
     closeForm()
@@ -113,6 +118,7 @@ function CuratorsPage() {
 
   return (
     <div>
+      {contextHolder}
       <Flex justify="space-between" align="start" wrap gap={12}>
         <h1>Кураторы</h1>
 
@@ -139,7 +145,10 @@ function CuratorsPage() {
           rowKey="id"
           loading={loading}
           pagination={{
+            current: page,
+            onChange: setPage,
             pageSize: 10,
+            showSizeChanger: false,
             hideOnSinglePage: true,
           }}
           locale={{ emptyText: 'Кураторов пока нет' }}

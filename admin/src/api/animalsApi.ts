@@ -1,26 +1,49 @@
-import animals from '../mock/animals.json'
-import type { Animal } from '../types'
+import type { Animal, AnimalInput } from '../types'
+import { ApiError, changedFields, getList, saveRecord } from './client'
+
+function checkAnimal(animal: Animal): Animal {
+  if (!['Кошка', 'Собака'].includes(animal.species)) {
+    throw new ApiError('Неизвестный вид животного')
+  }
+
+  if (!['Мальчик', 'Девочка'].includes(animal.gender)) {
+    throw new ApiError('Неизвестный пол животного')
+  }
+
+  if (!['Ищет дом', 'На лечении', 'Нашёл семью'].includes(animal.status)) {
+    throw new ApiError('Неизвестный статус животного')
+  }
+
+  if (
+    !animal.shelter || animal.shelter.id !== animal.shelterId ||
+    !animal.curator || animal.curator.id !== animal.curatorId
+  ) {
+    throw new ApiError('Не удалось подтвердить приют и куратора. Обновите список животных.')
+  }
+
+  return animal
+}
 
 export async function getAnimals(): Promise<Animal[]> {
-  return structuredClone(animals).map((animal): Animal => {
-    const { species, gender, status } = animal
+  const animals = await getList<Animal>('animals')
+  return animals.map(checkAnimal)
+}
 
-    if (species !== 'Кошка' && species !== 'Собака') {
-      throw new Error(`Неизвестный вид животного: ${species}`)
-    }
+export async function createAnimal(data: AnimalInput): Promise<Animal> {
+  const created = await saveRecord<Animal>('animals', data)
+  return checkAnimal(created)
+}
 
-    if (gender !== 'Мальчик' && gender !== 'Девочка') {
-      throw new Error(`Неизвестный пол животного: ${gender}`)
-    }
+export async function updateAnimal(
+  animal: Animal,
+  data: AnimalInput,
+): Promise<Animal | null> {
+  const changes = changedFields<AnimalInput>(animal, data)
 
-    if (
-      status !== 'Ищет дом' &&
-      status !== 'На лечении' &&
-      status !== 'Нашёл семью'
-    ) {
-      throw new Error(`Неизвестный статус животного: ${status}`)
-    }
+  if (Object.keys(changes).length === 0) {
+    return null
+  }
 
-    return { ...animal, species, gender, status }
-  })
+  const updated = await saveRecord<Animal>('animals', changes, animal.id)
+  return checkAnimal(updated)
 }

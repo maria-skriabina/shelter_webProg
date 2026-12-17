@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Table, Tag, Alert, Button, Flex, message } from 'antd'
 import type { TableColumnsType } from 'antd'
 import { PlusOutlined, EditOutlined } from '@ant-design/icons'
-import { getAnimals } from '../api/animalsApi'
+import { getAnimals, createAnimal, updateAnimal } from '../api/animalsApi'
 import { getShelters } from '../api/sheltersApi'
 import { getCurators } from '../api/curatorsApi'
 import AnimalForm from '../components/AnimalForm'
@@ -111,41 +111,29 @@ function AnimalsPage() {
     setEditingAnimal(null)
   }
 
-  function handleSave(data: AnimalInput) {
-    const shelter = shelters.find(item => item.id === data.shelterId)
-    const curator = curators.find(item => item.id === data.curatorId)
-
-    if (!shelter || !curator) {
-      messageApi.error('Проверьте выбранный приют и куратора')
-      return
-    }
-
-    const record = {
-      ...data,
-      shelter,
-      curator,
-    }
-
+  async function handleSave(data: AnimalInput) {
     if (editingAnimal) {
-      setAnimals(current =>
-        current.map(item =>
-          item.id === editingAnimal.id
-            ? { ...item, ...record }
-            : item
+      const updated = await updateAnimal(editingAnimal, data)
+
+      if (updated) {
+        setAnimals(current =>
+          current.map(item => item.id === updated.id ? updated : item)
         )
-      )
+        messageApi.success('Изменения сохранены')
+      } else {
+        messageApi.info('Изменений нет')
+      }
     } else {
-      setAnimals(current => {
-        const nextId = Math.max(0, ...current.map(item => item.id)) + 1
-
-        return [{ ...record, id: nextId }, ...current]
-      })
-
+      const created = await createAnimal(data)
+      setAnimals(current => [created, ...current])
       setPage(1)
+      messageApi.success('Животное добавлено')
     }
 
     closeForm()
   }
+
+  const missingRelations = shelters.length === 0 || curators.length === 0
 
   const tableColumns: TableColumnsType<Animal> = [
     ...columns,
@@ -174,12 +162,21 @@ function AnimalsPage() {
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          disabled={loading || Boolean(error)}
+          disabled={loading || Boolean(error) || missingRelations}
           onClick={() => openForm()}
         >
           Добавить животное
         </Button>
       </Flex>
+
+      {!loading && !error && missingRelations && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Для добавления животного нужны хотя бы один приют и один куратор."
+          style={{ marginBottom: 16 }}
+        />
+      )}
 
       {error ? (
         <Alert
