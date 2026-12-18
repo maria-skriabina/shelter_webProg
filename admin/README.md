@@ -1,16 +1,41 @@
-# React + Vite
+# Лапки! — панель управления
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+В панели сотрудники приюта могут просматривать, добавлять и редактировать записи о животных, приютах и кураторах. Для каждого питомца выбирают приют и куратора. Если база пустая, сначала добавьте приют и куратора.
 
-Currently, two official plugins are available:
+Стек — React, TypeScript, Ant Design и Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Запуск
 
-## React Compiler
+Понадобятся Node.js и npm. Сначала запустите PostgreSQL и сервер проекта. По умолчанию панель использует адрес API, указанный ниже. Если он совпадает с адресом вашего сервера, создавать файл настроек не нужно.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Чтобы изменить адрес, задайте `VITE_API_URL` в `admin/.env.local` перед запуском или сборкой.
 
-## Expanding the ESLint configuration
+```env
+VITE_API_URL=http://127.0.0.1:4000/api
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Запустите панель из корня проекта.
+
+```bash
+cd admin
+npm ci
+npm run dev
+```
+
+Панель откроется по адресу [http://127.0.0.1:5173](http://127.0.0.1:5173). При повторном запуске из папки `admin` достаточно `npm run dev`.
+
+## Сборка и локальный просмотр
+
+Остановите сервер разработки Vite сочетанием `Ctrl+C`. Затем соберите и запустите панель из папки `admin`.
+
+```bash
+npm run build
+npm run preview -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Сборка сохраняется в `dist`. Если код и настройки не менялись, для просмотра достаточно второй команды. Сервер API и база данных должны оставаться запущенными.
+
+## Проверка кода
+
+- `npm run typecheck` — проверка типов TypeScript.
+- `npm run lint` — проверка кода с помощью ESLint.
