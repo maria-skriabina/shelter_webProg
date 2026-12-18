@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Shelter {
+  id           Int      @id @default(autoincrement())
+  name         String
+  address      String
+  phone        String
+  workingHours String
+  description  String
+  imageUrl     String?
+  animals      Animal[]
+}
+
+model Curator {
+  id          Int      @id @default(autoincrement())
+  name        String
+  phone       String
+  email       String
+  description String
+  imageUrl    String?
+  animals     Animal[]
+}
+
+model Animal {
+  id          Int     @id @default(autoincrement())
+  name        String
+  species     String
+  breed       String?
+  ageMonths   Int
+  gender      String
+  description String
+  imageUrl    String?
+  status      String
+  shelterId   Int
+  curatorId   Int
+  shelter     Shelter @relation(fields: [shelterId], references: [id])
+  curator     Curator @relation(fields: [curatorId], references: [id])
+}
+
+
