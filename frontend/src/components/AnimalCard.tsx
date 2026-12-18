@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Animal, AnimalStatus } from "@/types";
 import { formatAge } from "@/lib/formatAge";
 import PetImage from "@/components/PetImage";
@@ -42,6 +43,13 @@ export default function AnimalCard({
         <p className="animal-card-shelter">
           Приют: {animal.shelter.name}
         </p>
+
+        <Link
+          href={`/animals/${animal.id}`}
+          className="primary-button animal-card-link"
+        >
+          Подробнее
+        </Link>
       </div>
     </article>
   );

@@ -588,3 +588,166 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+.animal-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.animal-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.animal-card-link {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
+.animal-card-shelter {
+  margin-bottom: 20px;
+}
+
+.animal-details-page {
+  padding-bottom: 48px;
+}
+
+.animal-details-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.animal-details-main .pet-image {
+  border-radius: 24px;
+  aspect-ratio: 4 / 3;
+}
+
+.animal-details-info {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+}
+
+.animal-details-info h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  margin-bottom: 24px;
+}
+
+.animal-characteristics {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.animal-characteristics div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.animal-characteristics dt {
+  color: var(--text-secondary);
+}
+
+.animal-characteristics dd {
+  font-weight: 600;
+  text-align: right;
+  margin: 0;
+}
+
+.animal-description {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.animal-description h2 {
+  margin-bottom: 12px;
+}
+
+.animal-description p {
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.animal-contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.contact-card {
+  padding: 28px;
+  border-radius: var(--radius);
+}
+
+.contact-card h2 {
+  margin-bottom: 16px;
+}
+
+.contact-card h3 {
+  margin-bottom: 14px;
+}
+
+.contact-card p {
+  margin-bottom: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.contact-card .text-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.shelter-contact {
+  background: #fff0cf;
+}
+
+.curator-contact {
+  background: #dfe9fa;
+}
+
+.not-found-page {
+  text-align: center;
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.not-found-page h1 {
+  margin-bottom: 16px;
+}
+
+.not-found-page p {
+  margin-bottom: 24px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .animal-details-main,
+  .animal-contacts {
+    grid-template-columns: 1fr;
+  }
+
+  .animal-details-info,
+  .animal-description,
+  .contact-card {
+    padding: 20px;
+  }
+
+  .animal-details-main {
+    gap: 20px;
+  }
+}
