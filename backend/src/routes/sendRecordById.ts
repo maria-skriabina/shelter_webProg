@@ -1,6 +1,15 @@
-import { parseId } from "../validation.js";
+import type { Request, Response } from "express";
+import { parseId } from "../validation.ts";
 
-export async function sendRecordById(req, res, model) {
+type RecordModel = {
+  findUnique(args: { where: { id: number } }): Promise<unknown>;
+};
+
+export async function sendRecordById(
+  req: Request<{ id: string }>,
+  res: Response,
+  model: RecordModel,
+) {
   const id = parseId(req.params.id);
 
   if (id === null) {

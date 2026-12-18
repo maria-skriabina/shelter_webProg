@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export function parseId(rawId) {
+export function parseId(rawId: string) {
   const id = Number(rawId);
 
   if (
@@ -15,7 +15,7 @@ export function parseId(rawId) {
   return id;
 }
 
-function requiredText(maxLength) {
+function requiredText(maxLength: number) {
   return z
     .string({ error: "Введите текст" })
     .trim()
@@ -100,7 +100,7 @@ export const animalSchema = z.strictObject({
 
 export const animalPatchSchema = animalSchema.partial();
 
-export function getFieldErrors(issues) {
+export function getFieldErrors(issues: z.ZodIssue[]) {
   const entries = issues.flatMap((issue) => {
     if (issue.code === "unrecognized_keys") {
       return issue.keys.map((key) => [key, "Неизвестное поле"]);

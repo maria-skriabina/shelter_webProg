@@ -1,17 +1,18 @@
 import { Router } from "express";
-import { prisma } from "../db.js";
+import { prisma } from "../db.ts";
+import { Prisma } from "../generated/prisma/client.ts";
 import {
   animalPatchSchema,
   animalSchema,
   getFieldErrors,
   parseId,
-} from "../validation.js";
+} from "../validation.ts";
 
 const router = Router();
 const animalRelations = { shelter: true, curator: true };
 
-async function getAnimalRelationErrors(data) {
-  const errors = {};
+async function getAnimalRelationErrors(data: { shelterId?: number; curatorId?: number }) {
+  const errors: Record<string, string> = {};
 
   if (data.shelterId !== undefined) {
     const shelter = await prisma.shelter.findUnique({
@@ -143,7 +144,7 @@ router.patch("/:id", async (req, res) => {
 
     return res.status(200).json(animal);
   } catch (error) {
-    if (error?.code === "P2025") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return res.status(404).json({
         message: "Запись не найдена",
         errors: {},

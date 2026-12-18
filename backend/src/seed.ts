@@ -1,16 +1,19 @@
-import "dotenv/config";
 import { readFile } from "node:fs/promises";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client.ts";
+import { prisma } from "./db.ts";
+import type { Prisma } from "./generated/prisma/client.ts";
+
+type Seed = {
+  shelters: (Prisma.ShelterCreateManyInput & { id: number })[];
+  curators: (Prisma.CuratorCreateManyInput & { id: number })[];
+  animals: (Prisma.AnimalCreateManyInput & { id: number })[];
+};
 
 const seedPath = process.argv[2];
 if (!seedPath) {
   throw new Error("Передай путь к seed.json при запуске скрипта.");
 }
 
-const seed = JSON.parse(await readFile(seedPath, "utf8"));
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
+const seed = JSON.parse(await readFile(seedPath, "utf8")) as Seed;
 
 try {
   await prisma.$transaction(async (db) => {
@@ -24,25 +27,27 @@ try {
       );
     }
 
-    const shelterIds = new Map();
+    const shelterIds = new Map<number, number>();
     for (const { id, ...fields } of seed.shelters) {
       const shelter = await db.shelter.create({ data: fields });
       shelterIds.set(id, shelter.id);
     }
 
-    const curatorIds = new Map();
+    const curatorIds = new Map<number, number>();
     for (const { id, ...fields } of seed.curators) {
       const curator = await db.curator.create({ data: fields });
       curatorIds.set(id, curator.id);
     }
 
     for (const { id, shelterId, curatorId, ...fields } of seed.animals) {
+      const newShelterId = shelterIds.get(shelterId);
+      const newCuratorId = curatorIds.get(curatorId);
+      if (newShelterId === undefined || newCuratorId === undefined) {
+        throw new Error(`У питомца с ID ${id} отсутствует приют или куратор в seed.json.`);
+      }
+
       await db.animal.create({
-        data: {
-          ...fields,
-          shelterId: shelterIds.get(shelterId),
-          curatorId: curatorIds.get(curatorId),
-        },
+        data: { ...fields, shelterId: newShelterId, curatorId: newCuratorId },
       });
     }
   });

@@ -1,29 +1,30 @@
 import { Router } from "express";
-import { prisma } from "../db.js";
-import { sendRecordById } from "./sendRecordById.js";
+import { prisma } from "../db.ts";
+import { Prisma } from "../generated/prisma/client.ts";
+import { sendRecordById } from "./sendRecordById.ts";
 import {
+  curatorPatchSchema,
+  curatorSchema,
   getFieldErrors,
   parseId,
-  shelterPatchSchema,
-  shelterSchema,
-} from "../validation.js";
+} from "../validation.ts";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-  const shelters = await prisma.shelter.findMany({
+  const curators = await prisma.curator.findMany({
     orderBy: { id: "asc" },
   });
 
-  return res.json(shelters);
+  return res.json(curators);
 });
 
 router.get("/:id", (req, res) => {
-  return sendRecordById(req, res, prisma.shelter);
+  return sendRecordById(req, res, prisma.curator);
 });
 
 router.post("/", async (req, res) => {
-  const result = shelterSchema.safeParse(req.body);
+  const result = curatorSchema.safeParse(req.body);
 
   if (!result.success) {
     return res.status(400).json({
@@ -32,11 +33,11 @@ router.post("/", async (req, res) => {
     });
   }
 
-  const shelter = await prisma.shelter.create({
+  const curator = await prisma.curator.create({
     data: result.data,
   });
 
-  return res.status(201).json(shelter);
+  return res.status(201).json(curator);
 });
 
 router.patch("/:id", async (req, res) => {
@@ -49,7 +50,7 @@ router.patch("/:id", async (req, res) => {
     });
   }
 
-  const result = shelterPatchSchema.safeParse(req.body);
+  const result = curatorPatchSchema.safeParse(req.body);
 
   if (!result.success) {
     return res.status(400).json({
@@ -66,14 +67,14 @@ router.patch("/:id", async (req, res) => {
   }
 
   try {
-    const shelter = await prisma.shelter.update({
+    const curator = await prisma.curator.update({
       where: { id },
       data: result.data,
     });
 
-    return res.status(200).json(shelter);
+    return res.status(200).json(curator);
   } catch (error) {
-    if (error?.code === "P2025") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return res.status(404).json({
         message: "Запись не найдена",
         errors: {},

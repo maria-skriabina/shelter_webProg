@@ -1,7 +1,7 @@
-import express from "express";
-import animalsRouter from "./routes/animals.js";
-import sheltersRouter from "./routes/shelters.js";
-import curatorsRouter from "./routes/curators.js";
+import express, { type ErrorRequestHandler } from "express";
+import animalsRouter from "./routes/animals.ts";
+import sheltersRouter from "./routes/shelters.ts";
+import curatorsRouter from "./routes/curators.ts";
 import cors from "cors";
 
 const app = express();
@@ -28,8 +28,13 @@ app.get("/api/health", (req, res) => {
   res.json({ ok: true });
 });
 
-app.use((error, req, res, next) => {
-  if (error.type === "entity.parse.failed") {
+const handleError: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.parse.failed"
+  ) {
     return res.status(400).json({
       message: "Тело запроса должно содержать корректный JSON",
       errors: {},
@@ -42,7 +47,9 @@ app.use((error, req, res, next) => {
     message: "Внутренняя ошибка сервера",
     errors: {},
   });
-});
+};
+
+app.use(handleError);
 
 app.listen(port, () => {
   console.log(`API запущен на http://localhost:${port}`);
