@@ -1,36 +1,31 @@
-import { getAnimals } from "@/lib/api";
+import { getAnimals, getShelters } from "@/lib/api";
+import AnimalCatalog from "@/components/AnimalCatalog";
 
 export default async function AnimalsPage() {
-  const animals = await getAnimals().catch((error) => {
+  const data = await Promise.all([
+    getAnimals(),
+    getShelters(),
+  ]).catch((error) => {
     console.error(error);
     return null;
   });
 
   return (
-    <main>
-      <h1>Наши питомцы</h1>
+    <main className="catalog-page">
+      <div className="page-heading">
+        <h1>Наши питомцы</h1>
+        <p>Найди друга, который ждёт именно тебя.</p>
+      </div>
 
-      {animals === null ? (
-        <p className="empty-state">
-          Не удалось загрузить питомцев.
-        </p>
-      ) : animals.length === 0 ? (
-        <p className="empty-state">
-          В каталоге пока нет питомцев.
-        </p>
-      ) : (
-        <div className="record-grid">
-          {animals.map((animal) => (
-            <article key={animal.id} className="record-card">
-              <h2>{animal.name}</h2>
-
-              <p>Вид: {animal.species}</p>
-              <p>Возраст: {animal.ageMonths} месяцев</p>
-              <p>Статус: {animal.status}</p>
-              <p>Приют: {animal.shelter.name}</p>
-            </article>
-          ))}
+      {data === null ? (
+        <div className="empty-state">
+          Не удалось загрузить каталог. Попробуйте обновить страницу.
         </div>
+      ) : (
+        <AnimalCatalog
+          animals={data[0]}
+          shelters={data[1]}
+        />
       )}
     </main>
   );
