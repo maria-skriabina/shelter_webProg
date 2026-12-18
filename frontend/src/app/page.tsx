@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getAnimals } from "@/lib/api";
 import AnimalCard from "@/components/AnimalCard";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const animals = await getAnimals().catch((error) => {
     console.error(error);

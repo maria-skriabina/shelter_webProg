@@ -1,6 +1,8 @@
 import { getShelters } from "@/lib/api";
 import PetImage from "@/components/PetImage";
 
+export const dynamic = "force-dynamic";
+
 export default async function SheltersPage() {
   const shelters = await getShelters().catch((error) => {
     console.error(error);

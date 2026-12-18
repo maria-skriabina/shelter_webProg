@@ -1,6 +1,8 @@
 import { getCurators } from "@/lib/api";
 import PetImage from "@/components/PetImage";
 
+export const dynamic = "force-dynamic";
+
 export default async function CuratorsPage() {
   const curators = await getCurators().catch((error) => {
     console.error(error);

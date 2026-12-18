@@ -1,6 +1,8 @@
 import { getAnimals, getShelters } from "@/lib/api";
 import AnimalCatalog from "@/components/AnimalCatalog";
 
+export const dynamic = "force-dynamic";
+
 export default async function AnimalsPage() {
   const data = await Promise.all([
     getAnimals(),

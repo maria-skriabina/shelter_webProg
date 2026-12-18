@@ -4,6 +4,8 @@ import { getAnimal } from "@/lib/api";
 import { formatAge } from "@/lib/formatAge";
 import PetImage from "@/components/PetImage";
 
+export const dynamic = "force-dynamic";
+
 interface AnimalPageProps {
   params: Promise<{ id: string }>;
 }
