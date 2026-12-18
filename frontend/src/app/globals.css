@@ -751,3 +751,90 @@ button:focus-visible {
     gap: 20px;
   }
 }
+
+.directory-page {
+  padding-bottom: 48px;
+}
+
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 300px), 1fr)
+  );
+  gap: 24px;
+}
+
+.directory-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.directory-card .pet-image {
+  aspect-ratio: 4 / 3;
+}
+
+.directory-card-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.directory-card-content h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.directory-description {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  white-space: pre-line;
+}
+
+.directory-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: auto;
+}
+
+.directory-contacts h3 {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.directory-contacts p,
+.directory-contacts a {
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.directory-contacts a {
+  color: #b94b1d;
+}
+
+.directory-contacts a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .directory-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .directory-card-content {
+    padding: 20px;
+  }
+}
