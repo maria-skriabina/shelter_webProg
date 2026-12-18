@@ -1,59 +1,105 @@
+import Image from "next/image";
+import Link from "next/link";
 import { getAnimals } from "@/lib/api";
-import type { Animal } from "@/types";
+import AnimalCard from "@/components/AnimalCard";
 
 export default async function HomePage() {
-  let animals: Animal[] | null = null;
-
-  try {
-    animals = await getAnimals();
-  } catch (error) {
+  const animals = await getAnimals().catch((error) => {
     console.error(error);
-  }
+    return null;
+  });
 
-  if (animals === null) {
-    return (
-      <main>
-        <h1>Приют для животных</h1>
-
-        <p>
-          Не удалось загрузить информацию о питомцах.
-          Попробуйте обновить страницу.
-        </p>
-      </main>
-    );
-  }
+  const featuredAnimals = animals?.slice(0, 3) ?? [];
 
   return (
-    <main>
-      <h1>Приют для животных</h1>
+    <main className="home-page">
+      <section className="hero">
+        <div className="hero-content">
+          <h1>Твой новый друг уже ждёт тебя!</h1>
 
-      <p>Наши питомцы</p>
+          <p>
+            Познакомься с питомцами из приютов и помоги
+            им обрести любящую семью.
+          </p>
 
-      {animals.length === 0 ? (
-        <p>В каталоге пока нет питомцев.</p>
-      ) : (
-        <ul>
-          {animals.map((animal) => (
-            <li key={animal.id}>
-              <h2>{animal.name}</h2>
+          <Link href="/animals" className="primary-button">
+            Найти питомца
+          </Link>
+        </div>
 
-              <p>Вид: {animal.species}</p>
+        <div className="hero-photo">
+          <Image
+            src="/images/hero.jpg"
+            alt="Щенок и котёнок"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            loading="eager"
+          />
+        </div>
+      </section>
 
-              <p>
-                Возраст: {animal.ageMonths} месяцев
-              </p>
+      <section className="home-section">
+        <div className="section-heading">
+          <h2>Наши питомцы</h2>
 
-              <p>Пол: {animal.gender}</p>
+          <Link href="/animals" className="text-link">
+            Смотреть всех →
+          </Link>
+        </div>
 
-              <p>Статус: {animal.status}</p>
+        {animals === null ? (
+          <p className="empty-state">
+            Не удалось загрузить информацию о питомцах.
+            Попробуйте обновить страницу.
+          </p>
+        ) : featuredAnimals.length === 0 ? (
+          <p className="empty-state">
+            В каталоге пока нет питомцев.
+          </p>
+        ) : (
+          <div className="animals-grid">
+            {featuredAnimals.map((animal) => (
+              <AnimalCard
+                key={animal.id}
+                animal={animal}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
-              <p>Приют: {animal.shelter.name}</p>
+      <section className="home-section about-section">
+        <h2>Как найти своего питомца?</h2>
 
-              <p>Куратор: {animal.curator.name}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+        <div className="steps-grid">
+          <article className="step-card">
+            <span className="step-number">1</span>
+            <h3>Выбери питомца</h3>
+            <p>
+              Посмотри каталог и найди животное,
+              с которым хочешь познакомиться.
+            </p>
+          </article>
+
+          <article className="step-card">
+            <span className="step-number">2</span>
+            <h3>Свяжись с куратором</h3>
+            <p>
+              Узнай больше о питомце и условиях
+              знакомства с ним.
+            </p>
+          </article>
+
+          <article className="step-card">
+            <span className="step-number">3</span>
+            <h3>Подари ему дом</h3>
+            <p>
+              Познакомься с животным и обсуди
+              возможность его переезда в семью.
+            </p>
+          </article>
+        </div>
+      </section>
     </main>
   );
 }
